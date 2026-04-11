@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id       Int    @id @default(autoincrement()) // PK
+  name     String
+  frontend String
+  backend  String
+
+  plans Plan[]
+
+  createdAt DateTime @default(now())
+}
+
+model Plan {
+  id          Int    @id @default(autoincrement()) // PK
+  title       String
+  trailPeriod Int // 0, 7, etc
+  validity    Int // 30, 60, 365, etc
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  createdAt     DateTime       @default(now())
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id      Int     @id @default(autoincrement()) // PK
+  payment Boolean
+  price   Int
+
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id])
+
+  planId Int
+  plan   Plan @relation(fields: [planId], references: [id])
+
+  isActive Boolean @default(true)
+
+  createdAt   DateTime     @default(now())
+  activations Activation[]
+}
+
+model Activation {
+  id       Int     @id @default(autoincrement())
+  isActive Boolean @default(true) // 👈 Aur yahan se bhi control!
+
+  deviceId Int
+  device   Device @relation(fields: [deviceId], references: [id])
+
+  subscriptionId Int
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+
+  expiresAt DateTime // Subscription kab expire hogi
+  createdAt DateTime @default(now())
+}
+
+model Client {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+
+  devices Device[]
+
+  createdAt     DateTime       @default(now())
+  subscriptions Subscription[]
+}
+
+model Device {
+  id         Int     @id @default(autoincrement())
+  hardwareId String  @unique // Machine ki unique ID
+  deviceName String? // "Ali's Laptop"
+  isActive   Boolean @default(true) // 👈 Yahan se control!
+
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id])
+
+  activations Activation[]
+
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+}
