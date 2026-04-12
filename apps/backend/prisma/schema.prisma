@@ -49,11 +49,11 @@ model Subscription {
 
   isActive Boolean @default(true)
 
-  createdAt   DateTime     @default(now())
-  activations Activation[]
+  createdAt           DateTime             @default(now())
+  subscriptionDevices SubscriptionDevice[]
 }
 
-model Activation {
+model SubscriptionDevice {
   id       Int     @id @default(autoincrement())
   isActive Boolean @default(true) // 👈 Aur yahan se bhi control!
 
@@ -87,7 +87,7 @@ model Device {
   clientId Int
   client   Client @relation(fields: [clientId], references: [id])
 
-  activations Activation[]
+  subscriptionDevices SubscriptionDevice[]
 
   lastSeenAt DateTime?
   createdAt  DateTime  @default(now())
